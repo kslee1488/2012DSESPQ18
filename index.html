@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q18 Interactive 3D Trigonometry Solution | 立體三角學互動題解</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for crisp LaTeX rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Three.js for Interactive 3D Folding Simulation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* Base typography with bilingual font stack */
+        body {
+            font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Custom sleek range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #e2e8f0 0%, #cbd5e1 100%);
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background: #4338ca;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+            cursor: pointer;
+        }
+
+        /* 3D floating projected labels */
+        .label-3d {
+            position: absolute;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            font-weight: 700;
+            font-size: 13px;
+            padding: 2px 7px;
+            border-radius: 9999px;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+            transition: opacity 0.15s ease;
+            user-select: none;
+        }
+
+        /* Smooth KaTeX display block scrolling on very small screens */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.35rem 0;
+            margin: 0.6rem 0 !important;
+        }
+
+        /* Subtle highlight pulse for active step cards */
+        .step-card {
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+        }
+        .step-card:hover {
+            border-color: #c7d2fe;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-extrabold shadow-md shadow-indigo-200 shrink-0">
+                    Q18
+                </div>
+                <div>
+                    <h1 id="header-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                        3D Trigonometry &amp; Folded Triangular Card
+                    </h1>
+                    <p id="header-subtitle" class="text-xs sm:text-sm text-slate-500">
+                        Interactive Step-by-Step Visual Solution
+                    </p>
+                </div>
+            </div>
+
+            <!-- Language Switcher Button -->
+            <div class="flex items-center gap-2">
+                <button id="lang-toggle-btn" type="button"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                    </svg>
+                    <span id="lang-toggle-label">繁體中文</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+
+        <!-- Problem Statement Accordion / Card -->
+        <section class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <button id="toggle-problem-btn" type="button"
+                class="w-full px-5 py-3.5 flex items-center justify-between bg-slate-50/80 hover:bg-slate-100/80 transition-colors text-left cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-700">
+                        Q18
+                    </span>
+                    <span id="problem-card-title" class="font-bold text-slate-800 text-sm sm:text-base">
+                        Question Statement (8 marks total)
+                    </span>
+                </div>
+                <svg id="problem-chevron" class="w-5 h-5 text-slate-500 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div id="problem-statement-body" class="px-5 py-4 border-t border-slate-100 text-sm sm:text-base text-slate-700 leading-relaxed space-y-2.5">
+                <!-- Dynamically rendered in EN / ZH-HK with KaTeX -->
+            </div>
+        </section>
+
+        <!-- Responsive Two-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN: Interactive Animations & Live Graph (7 cols on desktop) -->
+            <div class="lg:col-span-7 space-y-5 lg:sticky lg:top-20">
+
+                <!-- Visualizer Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <!-- View Mode Switcher Tabs -->
+                    <div class="px-4 pt-3 pb-0 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex gap-1.5">
+                            <button id="tab-3d-btn" type="button"
+                                class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-white transition-all cursor-pointer">
+                                <span id="tab-3d-label">3D Folding Model — Part (b)</span>
+                            </button>
+                            <button id="tab-2d-btn" type="button"
+                                class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all cursor-pointer">
+                                <span id="tab-2d-label">2D Flat Card — Part (a)</span>
+                            </button>
+                        </div>
+                        <button id="reset-camera-btn" type="button"
+                            class="mb-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+                            <span id="reset-cam-label">Reset View</span>
+                        </button>
+                    </div>
+
+                    <!-- 3D Viewport Container -->
+                    <div id="panel-3d" class="relative">
+                        <div id="canvas-3d-wrap" class="relative w-full h-[340px] sm:h-[420px] bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 overflow-hidden select-none touch-none">
+                            <canvas id="three-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                            <!-- Projected 3D Labels Overlay -->
+                            <div id="labels-overlay" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+                            <!-- Floating Interaction Hint -->
+                            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/70 backdrop-blur-sm border border-white/10 text-[11px] text-slate-300 pointer-events-none">
+                                <span id="drag-hint-label">Drag to rotate · Scroll/Pinch to zoom</span>
+                            </div>
+
+                            <!-- Live Match Badge when AB ≈ 18 cm or θ = 90° -->
+                            <div id="status-badge-3d" class="hidden absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-lg backdrop-blur-md transition-all"></div>
+                        </div>
+
+                        <!-- Live Telemetry Readouts -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3.5 bg-slate-50 border-t border-slate-200">
+                            <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 text-center">
+                                <div id="metric-angle-label" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Angle ∠ADB</div>
+                                <div id="val-angle" class="text-base sm:text-lg font-extrabold text-indigo-600 mt-0.5">46.6°</div>
+                            </div>
+                            <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 text-center">
+                                <div id="metric-ab-label" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Distance AB</div>
+                                <div id="val-ab" class="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5">18.00 cm</div>
+                            </div>
+                            <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 text-center">
+                                <div id="metric-height-label" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Height h (BP)</div>
+                                <div id="val-height" class="text-base sm:text-lg font-extrabold text-rose-600 mt-0.5">17.80 cm</div>
+                            </div>
+                            <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 text-center">
+                                <div id="metric-vol-label" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Volume ABCD</div>
+                                <div id="val-volume" class="text-base sm:text-lg font-extrabold text-amber-600 mt-0.5">593.3 cm³</div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Angle Slider & Preset Controls -->
+                        <div class="p-4 space-y-3.5 border-t border-slate-200 bg-white">
+                            <div>
+                                <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                                    <span id="slider-caption">Fold Angle $\angle ADB$ (drag to fold paper card)</span>
+                                    <span class="font-mono text-indigo-700 font-bold" id="slider-deg-readout">46.6°</span>
+                                </div>
+                                <input id="angle-slider" type="range" min="15" max="180" step="0.1" value="46.603" class="w-full">
+                                <div class="flex justify-between text-[10px] font-medium text-slate-400 mt-1 px-0.5">
+                                    <span>15°</span>
+                                    <span class="text-teal-600 font-bold">40°</span>
+                                    <span class="text-indigo-600 font-bold">90° (Max)</span>
+                                    <span class="text-rose-600 font-bold">140°</span>
+                                    <span>180° (Flat)</span>
+                                </div>
+                            </div>
+
+                            <!-- Preset Action Buttons -->
+                            <div class="flex flex-wrap gap-2">
+                                <button id="preset-bi-btn" type="button"
+                                    class="flex-1 min-w-[130px] px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all active:scale-95 cursor-pointer">
+                                    <span id="preset-bi-label">Part (b)(i): AB = 18 cm (46.6°)</span>
+                                </button>
+                                <button id="preset-sweep-btn" type="button"
+                                    class="flex-1 min-w-[140px] px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-200 transition-all active:scale-95 cursor-pointer">
+                                    <span id="preset-sweep-label">▶ Animate 40° → 140°</span>
+                                </button>
+                                <button id="preset-max-btn" type="button"
+                                    class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-all active:scale-95 cursor-pointer">
+                                    <span id="preset-max-label">Max (90°)</span>
+                                </button>
+                                <button id="preset-flat-btn" type="button"
+                                    class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all active:scale-95 cursor-pointer">
+                                    <span id="preset-flat-label">Unfold (180°)</span>
+                                </button>
+                            </div>
+
+                            <!-- Visual Aid Toggles -->
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 border-t border-slate-100 text-xs text-slate-600">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                    <input id="toggle-height-chk" type="checkbox" checked class="rounded text-rose-600 focus:ring-rose-500">
+                                    <span id="chk-height-label">Show Height $BP$</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                    <input id="toggle-tetra-chk" type="checkbox" checked class="rounded text-amber-600 focus:ring-amber-500">
+                                    <span id="chk-tetra-label">Show Tetrahedron Volume</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                    <input id="toggle-angle-chk" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                                    <span id="chk-angle-label">Show Dihedral Angle $\angle ADB$</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2D Interactive Diagram Container (Part a) -->
+                    <div id="panel-2d" class="hidden p-4 sm:p-5 bg-white">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span id="svg-2d-caption" class="text-xs sm:text-sm font-bold text-slate-700">
+                                Interactive Figure 8(a) — Click buttons below to highlight each right-angled triangle
+                            </span>
+                        </div>
+
+                        <!-- Responsive SVG Drawing -->
+                        <div class="w-full rounded-xl bg-slate-50 border border-slate-200 p-2 sm:p-4 overflow-hidden">
+                            <svg id="svg-2d" viewBox="0 0 640 310" class="w-full h-auto max-h-[340px] mx-auto select-none">
+                                <defs>
+                                    <linearGradient id="gradACD" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#6366f1" stop-opacity="0.22"/>
+                                        <stop offset="100%" stop-color="#818cf8" stop-opacity="0.08"/>
+                                    </linearGradient>
+                                    <linearGradient id="gradBCD" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
+                                        <stop offset="100%" stop-color="#34d399" stop-opacity="0.08"/>
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Geometry scale:
+                                     AD = 14.142 -> 141.4 px, BD = 24.495 -> 245.0 px, CD = 14.142 -> 141.4 px
+                                     Let D = (250, 240), A = (108.6, 240), C = (250, 98.6), B = (495, 240)
+                                     Wait: scale by 1.25 for generous clarity!
+                                     AD = 176.8, BD = 306.2, CD = 176.8
+                                     D = (255, 250), A = (78.2, 250), C = (255, 73.2), B = (561.2, 250)
+                                -->
+                                <!-- Highlight Fills -->
+                                <polygon id="poly-acd" points="78.2,250 255,250 255,73.2" fill="url(#gradACD)" stroke="none" class="transition-opacity duration-300 opacity-90"/>
+                                <polygon id="poly-bcd" points="255,250 561.2,250 255,73.2" fill="url(#gradBCD)" stroke="none" class="transition-opacity duration-300 opacity-30"/>
+
+                                <!-- Right Angle Markers at D -->
+                                <polyline points="241,250 241,236 255,236" fill="none" stroke="#6366f1" stroke-width="2"/>
+                                <polyline points="269,250 269,236 255,236" fill="none" stroke="#059669" stroke-width="2"/>
+
+                                <!-- Angle Arcs: 45 deg at A, 30 deg at B -->
+                                <path d="M 118.2,250 A 40,40 0 0,0 106.5,221.7" fill="none" stroke="#4f46e5" stroke-width="2.2"/>
+                                <text x="126" y="238" fill="#3730a3" font-size="15" font-weight="700">45°</text>
+
+                                <path d="M 513.2,250 A 48,48 0 0,1 519.6,226" fill="none" stroke="#059669" stroke-width="2.2"/>
+                                <text x="478" y="238" fill="#065f46" font-size="15" font-weight="700">30°</text>
+
+                                <!-- Outer Triangle Edges -->
+                                <line x1="78.2" y1="250" x2="561.2" y2="250" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+                                <line id="edge-ac" x1="78.2" y1="250" x2="255" y2="73.2" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+                                <line id="edge-bc" x1="255" y1="73.2" x2="561.2" y2="250" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+
+                                <!-- Fold Line CD (dashed) -->
+                                <line id="edge-cd" x1="255" y1="73.2" x2="255" y2="250" stroke="#dc2626" stroke-width="2.8" stroke-dasharray="7,5"/>
+
+                                <!-- Vertices Dots -->
+                                <circle cx="78.2" cy="250" r="4.5" fill="#1e293b"/>
+                                <circle cx="255" cy="250" r="4.5" fill="#dc2626"/>
+                                <circle cx="255" cy="73.2" r="4.5" fill="#1e293b"/>
+                                <circle cx="561.2" cy="250" r="4.5" fill="#1e293b"/>
+
+                                <!-- Vertex Labels -->
+                                <text x="60" y="264" fill="#0f172a" font-size="18" font-weight="800" font-style="italic">A</text>
+                                <text x="249" y="274" fill="#b91c1c" font-size="18" font-weight="800" font-style="italic">D</text>
+                                <text x="249" y="57" fill="#0f172a" font-size="18" font-weight="800" font-style="italic">C</text>
+                                <text x="570" y="264" fill="#0f172a" font-size="18" font-weight="800" font-style="italic">B</text>
+
+                                <!-- Dimension Labels -->
+                                <g transform="translate(136, 146) rotate(-45)">
+                                    <rect x="-32" y="-14" width="64" height="22" rx="6" fill="#eef2ff" stroke="#c7d2fe"/>
+                                    <text x="0" y="2" text-anchor="middle" fill="#3730a3" font-size="13" font-weight="700">20 cm</text>
+                                </g>
+
+                                <!-- CD Computed Label -->
+                                <g id="lbl-2d-cd" class="transition-opacity duration-300">
+                                    <rect x="263" y="148" width="84" height="24" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+                                    <text x="305" y="164" text-anchor="middle" fill="#b91c1c" font-size="13" font-weight="700">CD = 10√2</text>
+                                </g>
+
+                                <!-- AD Computed Label -->
+                                <g id="lbl-2d-ad" class="transition-opacity duration-300">
+                                    <rect x="126" y="260" width="84" height="24" rx="6" fill="#eef2ff" stroke="#c7d2fe"/>
+                                    <text x="168" y="276" text-anchor="middle" fill="#3730a3" font-size="13" font-weight="700">AD = 10√2</text>
+                                </g>
+
+                                <!-- BC Computed Label -->
+                                <g id="lbl-2d-bc" class="transition-opacity duration-300">
+                                    <rect x="394" y="128" width="86" height="24" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+                                    <text x="437" y="144" text-anchor="middle" fill="#065f46" font-size="13" font-weight="700">BC = 20√2</text>
+                                </g>
+
+                                <!-- BD Computed Label -->
+                                <g id="lbl-2d-bd" class="transition-opacity duration-300">
+                                    <rect x="366" y="260" width="86" height="24" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+                                    <text x="409" y="276" text-anchor="middle" fill="#065f46" font-size="13" font-weight="700">BD = 10√6</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- 2D Step Highlight Controls -->
+                        <div class="mt-3.5 flex flex-wrap gap-2">
+                            <button id="btn-2d-step1" type="button"
+                                class="flex-1 min-w-[140px] px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm cursor-pointer transition-all">
+                                <span id="btn-2d-step1-label">Step 1: Focus △ACD (Find CD, AD)</span>
+                            </button>
+                            <button id="btn-2d-step2" type="button"
+                                class="flex-1 min-w-[140px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 cursor-pointer transition-all">
+                                <span id="btn-2d-step2-label">Step 2: Focus △BCD (Find BC, BD)</span>
+                            </button>
+                            <button id="btn-2d-all" type="button"
+                                class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition-all">
+                                <span id="btn-2d-all-label">Show All</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Synchronized Volume Variation Graph Card (Part b(ii)) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h2 id="graph-title" class="text-sm sm:text-base font-bold text-slate-900">
+                                Volume Variation Graph — Part (b)(ii)
+                            </h2>
+                            <p id="graph-subtitle" class="text-xs text-slate-500">
+                                Click or drag along the curve to synchronize with the 3D tetrahedron
+                            </p>
+                        </div>
+                        <span id="graph-trend-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
+                            Increasing
+                        </span>
+                    </div>
+
+                    <div class="w-full overflow-hidden rounded-xl bg-slate-50 border border-slate-200/80 p-2">
+                        <svg id="volume-graph-svg" viewBox="0 0 600 220" class="w-full h-auto cursor-ew-resize select-none touch-none">
+                            <!-- Filled Regions for 40-90 (Increasing) and 90-140 (Decreasing) -->
+                            <path id="area-inc" fill="rgba(16, 185, 129, 0.16)" stroke="none"></path>
+                            <path id="area-dec" fill="rgba(244, 63, 94, 0.15)" stroke="none"></path>
+
+                            <!-- Grid lines -->
+                            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3">
+                                <line x1="62" y1="30" x2="570" y2="30"/>
+                                <line x1="62" y1="70" x2="570" y2="70"/>
+                                <line x1="62" y1="110" x2="570" y2="110"/>
+                                <line x1="62" y1="150" x2="570" y2="150"/>
+                            </g>
+
+                            <!-- Key vertical reference lines: 40, 90, 140 -->
+                            <line id="ref-40" x1="175" y1="30" x2="175" y2="180" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="4,4"/>
+                            <line id="ref-90" x1="316" y1="30" x2="316" y2="180" stroke="#4f46e5" stroke-width="1.6" stroke-dasharray="4,4"/>
+                            <line id="ref-140" x1="457" y1="30" x2="457" y2="180" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4,4"/>
+
+                            <!-- Axes -->
+                            <line x1="62" y1="180" x2="575" y2="180" stroke="#475569" stroke-width="1.8"/>
+                            <line x1="62" y1="20" x2="62" y2="180" stroke="#475569" stroke-width="1.8"/>
+
+                            <!-- Y-axis ticks & labels -->
+                            <text x="55" y="184" text-anchor="end" font-size="11" fill="#64748b">0</text>
+                            <text x="55" y="114" text-anchor="end" font-size="11" fill="#64748b">400</text>
+                            <text x="55" y="37" text-anchor="end" font-size="11" fill="#4f46e5" font-weight="700">816.5</text>
+                            <text id="axis-y-label" x="14" y="105" text-anchor="middle" font-size="11" font-weight="700" fill="#475569" transform="rotate(-90 14 105)">Volume (cm³)</text>
+
+                            <!-- X-axis labels -->
+                            <text x="62" y="197" text-anchor="middle" font-size="11" fill="#64748b">0°</text>
+                            <text x="175" y="197" text-anchor="middle" font-size="11" fill="#0d9488" font-weight="700">40°</text>
+                            <text x="316" y="197" text-anchor="middle" font-size="11" fill="#4f46e5" font-weight="700">90°</text>
+                            <text x="457" y="197" text-anchor="middle" font-size="11" fill="#e11d48" font-weight="700">140°</text>
+                            <text x="570" y="197" text-anchor="middle" font-size="11" fill="#64748b">180°</text>
+                            <text id="axis-x-label" x="316" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">∠ADB (degrees)</text>
+
+                            <!-- Region Text Annotations -->
+                            <text id="graph-inc-text" x="245" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">↗ Increases</text>
+                            <text id="graph-dec-text" x="386" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">↘ Decreases</text>
+
+                            <!-- Main Sine Curve -->
+                            <path id="volume-curve" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+
+                            <!-- Live Vertical Dropper & Marker Dot -->
+                            <line id="live-dropper" x1="193" y1="71" x2="193" y2="180" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,2"/>
+                            <circle id="live-dot-halo" cx="193" cy="71" r="11" fill="rgba(245, 158, 11, 0.25)"/>
+                            <circle id="live-dot" cx="193" cy="71" r="5.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+
+                            <!-- Live Tooltip Pill inside SVG -->
+                            <g id="live-tooltip" transform="translate(193, 48)">
+                                <rect x="-56" y="-13" width="112" height="22" rx="6" fill="#0f172a" opacity="0.9"/>
+                                <text id="live-tooltip-text" x="0" y="2" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">46.6° → 593.3</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Clear Step-by-Step Solutions (5 cols on desktop) -->
+            <div class="lg:col-span-5 space-y-5">
+
+                <!-- Part (a) Solution Card -->
+                <article class="step-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-50 to-white border-b border-slate-200 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
+                                (a)
+                            </span>
+                            <h2 id="sol-a-title" class="font-bold text-slate-900 text-sm sm:text-base">
+                                Find $BC$ and $BD$ in Surd Form
+                            </h2>
+                        </div>
+                        <button id="sync-a-btn" type="button"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 transition-colors cursor-pointer shrink-0">
+                            <span id="sync-a-label">View 2D</span>
+                        </button>
+                    </div>
+                    <div id="sol-a-body" class="p-5 text-sm text-slate-700 leading-relaxed space-y-3.5">
+                        <!-- Dynamically rendered with LaTeX -->
+                    </div>
+                </article>
+
+                <!-- Part (b)(i) Solution Card -->
+                <article class="step-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50 to-white border-b border-slate-200 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2 h-7 rounded-lg bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
+                                (b)(i)
+                            </span>
+                            <h2 id="sol-bi-title" class="font-bold text-slate-900 text-sm sm:text-base">
+                                Angle Between Plane $BCD$ and Horizontal Plane
+                            </h2>
+                        </div>
+                        <button id="sync-bi-btn" type="button"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer shrink-0">
+                            <span id="sync-bi-label">Show in 3D</span>
+                        </button>
+                    </div>
+                    <div id="sol-bi-body" class="p-5 text-sm text-slate-700 leading-relaxed space-y-3.5">
+                        <!-- Dynamically rendered with LaTeX -->
+                    </div>
+                </article>
+
+                <!-- Part (b)(ii) Solution Card -->
+                <article class="step-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-amber-50 to-white border-b border-slate-200 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
+                                (b)(ii)
+                            </span>
+                            <h2 id="sol-bii-title" class="font-bold text-slate-900 text-sm sm:text-base">
+                                Variation of Volume of Tetrahedron $ABCD$
+                            </h2>
+                        </div>
+                        <button id="sync-bii-btn" type="button"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-amber-200 text-amber-700 hover:bg-amber-50 transition-colors cursor-pointer shrink-0">
+                            <span id="sync-bii-label">Animate</span>
+                        </button>
+                    </div>
+                    <div id="sol-bii-body" class="p-5 text-sm text-slate-700 leading-relaxed space-y-3.5">
+                        <!-- Dynamically rendered with LaTeX -->
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8 py-4 border-t border-slate-200 bg-white text-center text-xs text-slate-400">
+        <span id="footer-text">Interactive 3D Mathematics Visualizer · All mathematical formulas rendered with LaTeX (KaTeX)</span>
+    </footer>
+
+    <script>
+    /**
+     * =========================================================================
+     * 1. MATHEMATICAL CONSTANTS & EXACT GEOMETRY
+     * =========================================================================
+     * AC = 20 cm, ∠CAD = 45°, ∠CBD = 30°, CD ⊥ AB
+     * Exact values:
+     *   AD = CD = 10√2 cm ≈ 14.1421356 cm
+     *   BC = 20√2 cm      ≈ 28.2842712 cm
+     *   BD = 10√6 cm      ≈ 24.4948974 cm
+     *   Area(△ACD) = 100 cm²
+     *   Max Volume V_max = (1000√6)/3 cm³ ≈ 816.49658 cm³
+     *   Part (b)(i) exact angle when AB = 18 cm:
+     *     cos(∠ADB) = 119 / (100√3)  =>  ∠ADB ≈ 46.6032°
+     */
+    const MATH_CONST = {
+        AC: 20,
+        AD: 10 * Math.SQRT2,
+        CD: 10 * Math.SQRT2,
+        BC: 20 * Math.SQRT2,
+        BD: 10 * Math.sqrt(6),
+        AREA_ACD: 100,
+        V_MAX: (1000 * Math.sqrt(6)) / 3,
+        ANGLE_BI: (Math.acos(119 / (100 * Math.sqrt(3))) * 180) / Math.PI // 46.603227...
+    };
+
+    /**
+     * Compute distance AB, perpendicular height h = BP, and volume V for any ∠ADB (in degrees).
+     */
+    function computeGeometry(thetaDeg) {
+        const rad = (thetaDeg * Math.PI) / 180;
+        const sinT = Math.sin(rad);
+        const cosT = Math.cos(rad);
+        const abSq = MATH_CONST.AD ** 2 + MATH_CONST.BD ** 2 - 2 * MATH_CONST.AD * MATH_CONST.BD * cosT;
+        const AB = Math.sqrt(Math.max(0, abSq));
+        const height = MATH_CONST.BD * sinT;
+        const volume = MATH_CONST.V_MAX * sinT;
+        return { rad, sinT, cosT, AB, height, volume };
+    }
+
+    /**
+     * =========================================================================
+     * 2. BILINGUAL CONTENT DICTIONARY (English & Traditional Chinese - 繁體中文)
+     * =========================================================================
+     */
+    const I18N = {
+        en: {
+            langToggleLabel: '繁體中文',
+            headerTitle: '3D Trigonometry & Folded Triangular Card',
+            headerSubtitle: 'Interactive Step-by-Step Visual Solution',
+            problemCardTitle: 'Question 18 Statement (8 marks total)',
+            problemStatementHTML: `
+                <p><strong>18.</strong> In Figure 8(a), $ABC$ is a triangular paper card. $D$ is a point lying on $AB$ such that $CD$ is perpendicular to $AB$. It is given that $AC = 20\\text{ cm}$, $\\angle CAD = 45^\\circ$ and $\\angle CBD = 30^\\circ$.</p>
+                <div class="pl-4 space-y-1.5">
+                    <p><strong>(a)</strong> Find, in surd form, $BC$ and $BD$. <span class="text-slate-400 text-xs font-semibold ml-1">(3 marks)</span></p>
+                    <p><strong>(b)</strong> The triangular paper card in Figure 8(a) is folded along $CD$ such that $\\triangle ACD$ lies on the horizontal plane as shown in Figure 8(b).</p>
+                    <div class="pl-5 space-y-1">
+                        <p><strong>(i)</strong> If the distance between $A$ and $B$ is $18\\text{ cm}$, find the angle between the plane $BCD$ and the horizontal plane.</p>
+                        <p><strong>(ii)</strong> Describe how the volume of the tetrahedron $ABCD$ varies when $\\angle ADB$ increases from $40^\\circ$ to $140^\\circ$. Explain your answer. <span class="text-slate-400 text-xs font-semibold ml-1">(5 marks)</span></p>
+                    </div>
+                </div>
+            `,
+            tab3d: '3D Folding Model — Part (b)',
+            tab2d: '2D Flat Card — Part (a)',
+            resetCam: 'Reset View',
+            dragHint: 'Drag to rotate · Scroll/Pinch to zoom',
+            metricAngle: 'Angle ∠ADB',
+            metricAB: 'Distance AB',
+            metricHeight: 'Height h (BP)',
+            metricVol: 'Volume ABCD',
+            sliderCaption: 'Fold Angle $\\angle ADB$ (drag to fold paper card)',
+            presetBI: 'Part (b)(i): AB = 18 cm (46.6°)',
+            presetSweepPlay: '▶ Animate 40° → 140°',
+            presetSweepPause: '⏸ Pause Animation',
+            presetMax: 'Max (90°)',
+            presetFlat: 'Unfold (180°)',
+            chkHeight: 'Show Height $BP$',
+            chkTetra: 'Show Tetrahedron Volume',
+            chkAngle: 'Show Dihedral Angle $\\angle ADB$',
+            svg2dCaption: 'Interactive Figure 8(a) — Click buttons below to focus on each right-angled triangle',
+            btn2dStep1: 'Step 1: Focus △ACD (CD, AD)',
+            btn2dStep2: 'Step 2: Focus △BCD (BC, BD)',
+            btn2dAll: 'Show All',
+            graphTitle: 'Volume Variation Graph — Part (b)(ii)',
+            graphSubtitle: 'Click or drag along the curve to synchronize with the 3D tetrahedron',
+            axisY: 'Volume (cm³)',
+            axisX: '∠ADB (degrees)',
+            graphIncText: '↗ Increases',
+            graphDecText: '↘ Decreases',
+            trendInc: '40° → 90°: Increasing',
+            trendDec: '90° → 140°: Decreasing',
+            trendMax: '90°: Maximum Volume!',
+            trendOutInc: 'Increasing (< 90°)',
+            trendOutDec: 'Decreasing (> 90°)',
+            badgeBI: '✓ Part (b)(i) Match: AB = 18.0 cm',
+            badgeMax: '★ Maximum Volume (90°)',
+            badgeFlat: 'Flat Paper Card (180°)',
+            solATitle: 'Find $BC$ and $BD$ in Surd Form',
+            syncA: 'View 2D',
+            solABody: `
+                <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1.5">Step 1: Find $CD$ in right-angled $\\triangle ACD$</div>
+                    <p>Since $CD \\perp AB$, we have $\\angle ADC = 90^\\circ$.</p>
+                    <p>In $\\triangle ACD$, given $AC = 20\\text{ cm}$ and $\\angle CAD = 45^\\circ$:</p>
+                    $$\\sin 45^\\circ = \\frac{CD}{AC}$$
+                    $$CD = 20 \\sin 45^\\circ = 20 \\left(\\frac{\\sqrt{2}}{2}\\right) = 10\\sqrt{2}\\text{ cm}$$
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5">Step 2: Find $BC$ and $BD$ in right-angled $\\triangle BCD$</div>
+                    <p>Since $CD \\perp AB$, we have $\\angle BDC = 90^\\circ$. Given $\\angle CBD = 30^\\circ$:</p>
+                    $$\\sin 30^\\circ = \\frac{CD}{BC} \\implies \\frac{1}{2} = \\frac{10\\sqrt{2}}{BC}$$
+                    $$BC = 20\\sqrt{2}\\text{ cm}$$
+                    <p class="mt-2">Similarly, using tangent:</p>
+                    $$\\tan 30^\\circ = \\frac{CD}{BD} \\implies \\frac{1}{\\sqrt{3}} = \\frac{10\\sqrt{2}}{BD}$$
+                    $$BD = 10\\sqrt{2} \\times \\sqrt{3} = 10\\sqrt{6}\\text{ cm}$$
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900 text-white text-center font-semibold">
+                    $\\therefore \\; BC = 20\\sqrt{2}\\text{ cm} \\quad \\text{and} \\quad BD = 10\\sqrt{6}\\text{ cm}$
+                </div>
+            `,
+            solBITitle: 'Angle Between Plane $BCD$ and Horizontal Plane',
+            syncBI: 'Show in 3D',
+            solBIBody: `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Step 1: Identify the required dihedral angle</div>
+                    <p>The line of intersection of plane $BCD$ and the horizontal plane $ACD$ is $CD$.</p>
+                    <p class="mt-1">Since $AD \\perp CD$ (in plane $ACD$) and $BD \\perp CD$ (in plane $BCD$), the angle between plane $BCD$ and the horizontal plane is $\\angle ADB$.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1.5">Step 2: Find $AD$</div>
+                    <p>In right-angled $\\triangle ACD$:</p>
+                    $$AD = 20 \\cos 45^\\circ = 20 \\left(\\frac{\\sqrt{2}}{2}\\right) = 10\\sqrt{2}\\text{ cm}$$
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5">Step 3: Apply the Cosine Formula in $\\triangle ABD$</div>
+                    <p>Given $AB = 18\\text{ cm}$, $AD = 10\\sqrt{2}\\text{ cm}$, and $BD = 10\\sqrt{6}\\text{ cm}$:</p>
+                    $$\\cos \\angle ADB = \\frac{AD^2 + BD^2 - AB^2}{2 \\cdot AD \\cdot BD}$$
+                    $$\\cos \\angle ADB = \\frac{(10\\sqrt{2})^2 + (10\\sqrt{6})^2 - 18^2}{2(10\\sqrt{2})(10\\sqrt{6})}$$
+                    $$\\cos \\angle ADB = \\frac{200 + 600 - 324}{200\\sqrt{12}} = \\frac{476}{400\\sqrt{3}} = \\frac{119}{100\\sqrt{3}}$$
+                    $$\\angle ADB \\approx 46.603^\\circ \\approx 46.6^\\circ \\text{ (cor. to 3 sig. fig.)}$$
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900 text-white text-center font-semibold">
+                    $\\therefore$ The required angle is $46.6^\\circ$ (cor. to 3 sig. fig.).
+                </div>
+            `,
+            solBIITitle: 'Variation of Volume of Tetrahedron $ABCD$',
+            syncBII: 'Animate',
+            solBIIBody: `
+                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">Step 1: Express the volume $V$ in terms of $\\angle ADB$</div>
+                    <p>Take $\\triangle ACD$ on the horizontal plane as the base. Its area is fixed:</p>
+                    $$\\text{Area of } \\triangle ACD = \\frac{1}{2} \\cdot AD \\cdot CD = \\frac{1}{2}(10\\sqrt{2})(10\\sqrt{2}) = 100\\text{ cm}^2$$
+                    <p class="mt-1">Let $P$ be the foot of the perpendicular from $B$ to the horizontal plane (lying on $AD$ produced when $\\angle ADB > 90^\\circ$). The height of the tetrahedron is:</p>
+                    $$h = BP = BD \\sin \\angle ADB = 10\\sqrt{6} \\sin \\angle ADB\\text{ cm}$$
+                    <p class="mt-1">Hence, the volume $V$ of tetrahedron $ABCD$ is:</p>
+                    $$V = \\frac{1}{3} \\times \\text{Area}(\\triangle ACD) \\times h = \\frac{1000\\sqrt{6}}{3} \\sin \\angle ADB\\text{ cm}^3$$
+                    <p class="text-xs text-amber-900/80 mt-1"><em>(Equivalently, taking $\\triangle ABD$ as base and $CD \\perp$ plane $ABD$ as height gives $V = \\frac{1}{3}(\\frac{1}{2} AD \\cdot BD \\sin\\angle ADB) \\cdot CD = \\frac{1000\\sqrt{6}}{3}\\sin\\angle ADB$.)</em></p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Step 2: Analyze $\\sin \\angle ADB$ from $40^\\circ$ to $140^\\circ$</div>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li>When $\\angle ADB$ increases from $40^\\circ$ to $90^\\circ$, $\\sin \\angle ADB$ <strong>increases</strong> from $\\sin 40^\\circ$ to its maximum value $1$. Thus, $V$ increases from $\\approx 524.8\\text{ cm}^3$ to its maximum $\\dfrac{1000\\sqrt{6}}{3} \\approx 816.5\\text{ cm}^3$.</li>
+                        <li>When $\\angle ADB$ increases from $90^\\circ$ to $140^\\circ$, $\\sin \\angle ADB$ <strong>decreases</strong> from $1$ back to $\\sin 140^\\circ (= \\sin 40^\\circ)$. Thus, $V$ decreases from $\\approx 816.5\\text{ cm}^3$ back to $\\approx 524.8\\text{ cm}^3$.</li>
+                    </ul>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900 text-white text-sm leading-relaxed">
+                    <strong>Conclusion:</strong> As $\\angle ADB$ increases from $40^\\circ$ to $140^\\circ$, the volume of the tetrahedron $ABCD$ <strong>first increases</strong> (reaching its maximum at $\\angle ADB = 90^\\circ$) <strong>and then decreases</strong> back to its initial value.
+                </div>
+            `,
+            footerText: 'Interactive 3D Mathematics Visualizer · All mathematical formulas rendered with LaTeX (KaTeX)'
+        },
+        zh: {
+            langToggleLabel: 'English',
+            headerTitle: '立體三角學：三角形紙卡摺疊互動題解',
+            headerSubtitle: '清晰分步解答與即時 3D 互動動畫',
+            problemCardTitle: '第 18 題題目（共 8 分）',
+            problemStatementHTML: `
+                <p><strong>18.</strong> 在圖 8(a) 中，$ABC$ 為一三角形紙卡。$D$ 為 $AB$ 上的一點，使得 $CD$ 垂直於 $AB$。已知 $AC = 20\\text{ cm}$、$\\angle CAD = 45^\\circ$ 及 $\\angle CBD = 30^\\circ$。</p>
+                <div class="pl-4 space-y-1.5">
+                    <p><strong>(a)</strong> 求 $BC$ 及 $BD$，答案以根式表示。 <span class="text-slate-400 text-xs font-semibold ml-1">（3 分）</span></p>
+                    <p><strong>(b)</strong> 將圖 8(a) 中的三角形紙卡沿 $CD$ 摺疊，使得 $\\triangle ACD$ 位於水平面上，如圖 8(b) 所示。</p>
+                    <div class="pl-5 space-y-1">
+                        <p><strong>(i)</strong> 若 $A$ 與 $B$ 之間的距離為 $18\\text{ cm}$，求平面 $BCD$ 與水平面之間的交角。</p>
+                        <p><strong>(ii)</strong> 描述當 $\\angle ADB$ 由 $40^\\circ$ 增至 $140^\\circ$ 時，四面體 $ABCD$ 的體積如何變化，並解釋你的答案。 <span class="text-slate-400 text-xs font-semibold ml-1">（5 分）</span></p>
+                    </div>
+                </div>
+            `,
+            tab3d: '3D 摺疊模型 — (b) 部',
+            tab2d: '2D 平面紙卡 — (a) 部',
+            resetCam: '重設視角',
+            dragHint: '拖曳旋轉視角 · 滾輪／雙指縮放',
+            metricAngle: '交角 ∠ADB',
+            metricAB: '距離 AB',
+            metricHeight: '垂直高度 h (BP)',
+            metricVol: '四面體體積 ABCD',
+            sliderCaption: '摺疊角 $\\angle ADB$（拖動滑桿摺疊紙卡）',
+            presetBI: '(b)(i) 部：AB = 18 cm (46.6°)',
+            presetSweepPlay: '▶ 播放 40° → 140° 動畫',
+            presetSweepPause: '⏸ 暫停動畫',
+            presetMax: '最大體積 (90°)',
+            presetFlat: '攤平 (180°)',
+            chkHeight: '顯示垂直高度 $BP$',
+            chkTetra: '顯示四面體體積',
+            chkAngle: '顯示二面角 $\\angle ADB$',
+            svg2dCaption: '互動圖 8(a) — 點擊下方按鈕聚焦各個直角三角形',
+            btn2dStep1: '步驟 1：聚焦 △ACD（求 CD, AD）',
+            btn2dStep2: '步驟 2：聚焦 △BCD（求 BC, BD）',
+            btn2dAll: '顯示全部',
+            graphTitle: '四面體體積變化曲線 — (b)(ii) 部',
+            graphSubtitle: '點擊或拖動曲線，即時與上方 3D 四面體同步',
+            axisY: '體積 (cm³)',
+            axisX: '∠ADB（度）',
+            graphIncText: '↗ 遞增',
+            graphDecText: '↘ 遞減',
+            trendInc: '40° → 90°：體積增加',
+            trendDec: '90° → 140°：體積減少',
+            trendMax: '90°：達到最大體積！',
+            trendOutInc: '體積增加（< 90°）',
+            trendOutDec: '體積減少（> 90°）',
+            badgeBI: '✓ 符合 (b)(i) 部：AB = 18.0 cm',
+            badgeMax: '★ 最大體積（90°）',
+            badgeFlat: '紙卡完全攤平（180°）',
+            solATitle: '以根式求 $BC$ 及 $BD$',
+            syncA: '查看 2D 圖',
+            solABody: `
+                <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                    <div class="text-xs font-bold tracking-wider text-indigo-700 mb-1.5">步驟 1：在直角 $\\triangle ACD$ 中求 $CD$</div>
+                    <p>因為 $CD \\perp AB$，所以 $\\angle ADC = 90^\\circ$。</p>
+                    <p>在 $\\triangle ACD$ 中，已知 $AC = 20\\text{ cm}$ 及 $\\angle CAD = 45^\\circ$：</p>
+                    $$\\sin 45^\\circ = \\frac{CD}{AC}$$
+                    $$CD = 20 \\sin 45^\\circ = 20 \\left(\\frac{\\sqrt{2}}{2}\\right) = 10\\sqrt{2}\\text{ cm}$$
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <div class="text-xs font-bold tracking-wider text-emerald-700 mb-1.5">步驟 2：在直角 $\\triangle BCD$ 中求 $BC$ 及 $BD$</div>
+                    <p>因為 $CD \\perp AB$，所以 $\\angle BDC = 90^\\circ$。已知 $\\angle CBD = 30^\\circ$：</p>
+                    $$\\sin 30^\\circ = \\frac{CD}{BC} \\implies \\frac{1}{2} = \\frac{10\\sqrt{2}}{BC}$$
+                    $$BC = 20\\sqrt{2}\\text{ cm}$$
+                    <p class="mt-2">同樣地，利用正切比（$\\tan$）：</p>
+                    $$\\tan 30^\\circ = \\frac{CD}{BD} \\implies \\frac{1}{\\sqrt{3}} = \\frac{10\\sqrt{2}}{BD}$$
+                    $$BD = 10\\sqrt{2} \\times \\sqrt{3} = 10\\sqrt{6}\\text{ cm}$$
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900 text-white text-center font-semibold">
+                    $\\therefore \\; BC = 20\\sqrt{2}\\text{ cm} \\quad \\text{及} \\quad BD = 10\\sqrt{6}\\text{ cm}$
+                </div>
+            `,
+            solBITitle: '求平面 $BCD$ 與水平面之間的交角',
+            syncBI: '在 3D 中顯示',
+            solBIBody: `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs font-bold tracking-wider text-slate-600 mb-1.5">步驟 1：找出兩平面之間的交角</div>
+                    <p>平面 $BCD$ 與水平面 $ACD$ 的交線為 $CD$。</p>
+                    <p class="mt-1">由於 $AD \\perp CD$（位於水平面 $ACD$ 內）且 $BD \\perp CD$（位於平面 $BCD$ 內），故平面 $BCD$ 與水平面之間的交角為 $\\angle ADB$。</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+                    <div class="text-xs font-bold tracking-wider text-indigo-700 mb-1.5">步驟 2：求 $AD$ 的長度</div>
+                    <p>在直角 $\\triangle ACD$ 中：</p>
+                    $$AD = 20 \\cos 45^\\circ = 20 \\left(\\frac{\\sqrt{2}}{2}\\right) = 10\\sqrt{2}\\text{ cm}$$
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <div class="text-xs font-bold tracking-wider text-emerald-700 mb-1.5">步驟 3：在 $\\triangle ABD$ 中應用餘弦公式</div>
+                    <p>已知 $AB = 18\\text{ cm}$、$AD = 10\\sqrt{2}\\text{ cm}$ 及 $BD = 10\\sqrt{6}\\text{ cm}$：</p>
+                    $$\\cos \\angle ADB = \\frac{AD^2 + BD^2 - AB^2}{2 \\cdot AD \\cdot BD}$$
+                    $$\\cos \\angle ADB = \\frac{(10\\sqrt{2})^2 + (10\\sqrt{6})^2 - 18^2}{2(10\\sqrt{2})(10\\sqrt{6})}$$
+                    $$\\cos \\angle ADB = \\frac{200 + 600 - 324}{200\\sqrt{12}} = \\frac{476}{400\\sqrt{3}} = \\frac{119}{100\\sqrt{3}}$$
+                    $$\\angle ADB \\approx 46.603^\\circ \\approx 46.6^\\circ \\text{（準確至三位有效數字）}$$
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900 text-white text-center font-semibold">
+                    $\\therefore$ 平面 $BCD$ 與水平面之間的交角為 $46.6^\\circ$（準確至三位有效數字）。
+                </div>
+            `,
+            solBIITitle: '描述四面體 $ABCD$ 體積的變化',
+            syncBII: '播放動畫',
+            solBIIBody: `
+                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                    <div class="text-xs font-bold tracking-wider text-amber-800 mb-1.5">步驟 1：以 $\\angle ADB$ 表示四面體體積 $V$</div>
+                    <p>取位於水平面上的 $\\triangle ACD$ 為底，其面積為常數：</p>
+                    $$\\triangle ACD \\text{ 的面積} = \\frac{1}{2} \\cdot AD \\cdot CD = \\frac{1}{2}(10\\sqrt{2})(10\\sqrt{2}) = 100\\text{ cm}^2$$
+                    <p class="mt-1">設 $P$ 為 $B$ 到水平面的垂足（當 $\\angle ADB > 90^\\circ$ 時，$P$ 位於 $AD$ 的延長線上）。四面體的高為：</p>
+                    $$h = BP = BD \\sin \\angle ADB = 10\\sqrt{6} \\sin \\angle ADB\\text{ cm}$$
+                    <p class="mt-1">因此，四面體 $ABCD$ 的體積 $V$ 為：</p>
+                    $$V = \\frac{1}{3} \\times (\\triangle ACD \\text{ 的面積}) \\times h = \\frac{1000\\sqrt{6}}{3} \\sin \\angle ADB\\text{ cm}^3$$
+                    <p class="text-xs text-amber-900/80 mt-1"><em>（另一方法：以 $\\triangle ABD$ 為底、$CD \\perp$ 平面 $ABD$ 為高，同樣可得 $V = \\frac{1}{3}(\\frac{1}{2} AD \\cdot BD \\sin\\angle ADB) \\cdot CD = \\frac{1000\\sqrt{6}}{3}\\sin\\angle ADB$。）</em></p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div class="text-xs font-bold tracking-wider text-slate-600">步驟 2：分析 $\\sin \\angle ADB$ 由 $40^\\circ$ 增至 $140^\\circ$ 的變化</div>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li>當 $\\angle ADB$ 由 $40^\\circ$ 增至 $90^\\circ$ 時，$\\sin \\angle ADB$ 由 $\\sin 40^\\circ$ <strong>增加</strong>至最大值 $1$，故體積 $V$ 由 $\\approx 524.8\\text{ cm}^3$ 增加至最大值 $\\dfrac{1000\\sqrt{6}}{3} \\approx 816.5\\text{ cm}^3$。</li>
+                        <li>當 $\\angle ADB$ 由 $90^\\circ$ 增至 $140^\\circ$ 時，$\\sin \\angle ADB$ 由 $1$ <strong>減少</strong>回 $\\sin 140^\\circ (= \\sin 40^\\circ)$，故體積 $V$ 由 $\\approx 816.5\\text{ cm}^3$ 減少回 $\\approx 524.8\\text{ cm}^3$。</li>
+                    </ul>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900 text-white text-sm leading-relaxed">
+                    <strong>結論：</strong>當 $\\angle ADB$ 由 $40^\\circ$ 增至 $140^\\circ$ 時，四面體 $ABCD$ 的體積<strong>先增加</strong>（於 $\\angle ADB = 90^\\circ$ 時達到最大值），<strong>然後減少</strong>回原本的數值。
+                </div>
+            `,
+            footerText: '立體三角學互動視覺化工具 · 所有數學算式均採用 LaTeX (KaTeX) 渲染'
+        }
+    };
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE
+     * =========================================================================
+     */
+    const state = {
+        lang: 'en',
+        activeTab: '3d',          // '3d' | '2d'
+        thetaDeg: MATH_CONST.ANGLE_BI,
+        targetThetaDeg: null,     // For smooth preset easing
+        isSweeping: false,        // For 40° -> 140° continuous animation
+        sweepDir: 1,
+        showHeight: true,
+        showTetra: true,
+        showAngleArc: true,
+        // Camera spherical coordinates around scene target
+        camTheta: -0.34,          // azimuth (radians)
+        camPhi: 1.08,             // polar angle from +Y
+        camRadius: 48,
+        camTarget: new THREE.Vector3(-4, 6.5, -5.5),
+        isDragging3D: false,
+        lastPointer: { x: 0, y: 0 },
+        lastPinchDist: null
+    };
+
+    /**
+     * Helper to render KaTeX inside a specific container (or entire document)
+     */
+    function renderLatex(rootEl) {
+        try {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(rootEl || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        } catch (err) {
+            console.warn('KaTeX rendering skipped:', err);
+        }
+    }
+
+    /**
+     * Apply current language strings across the UI and re-render LaTeX
+     */
+    function applyLanguage() {
+        const t = I18N[state.lang];
+        document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+
+        document.getElementById('lang-toggle-label').textContent = t.langToggleLabel;
+        document.getElementById('header-title').textContent = t.headerTitle;
+        document.getElementById('header-subtitle').textContent = t.headerSubtitle;
+        document.getElementById('problem-card-title').textContent = t.problemCardTitle;
+        document.getElementById('problem-statement-body').innerHTML = t.problemStatementHTML;
+
+        document.getElementById('tab-3d-label').textContent = t.tab3d;
+        document.getElementById('tab-2d-label').textContent = t.tab2d;
+        document.getElementById('reset-cam-label').textContent = t.resetCam;
+        document.getElementById('drag-hint-label').textContent = t.dragHint;
+
+        document.getElementById('metric-angle-label').textContent = t.metricAngle;
+        document.getElementById('metric-ab-label').textContent = t.metricAB;
+        document.getElementById('metric-height-label').textContent = t.metricHeight;
+        document.getElementById('metric-vol-label').textContent = t.metricVol;
+
+        document.getElementById('slider-caption').innerHTML = t.sliderCaption;
+        document.getElementById('preset-bi-label').textContent = t.presetBI;
+        document.getElementById('preset-sweep-label').textContent = state.isSweeping ? t.presetSweepPause : t.presetSweepPlay;
+        document.getElementById('preset-max-label').textContent = t.presetMax;
+        document.getElementById('preset-flat-label').textContent = t.presetFlat;
+
+        document.getElementById('chk-height-label').innerHTML = t.chkHeight;
+        document.getElementById('chk-tetra-label').innerHTML = t.chkTetra;
+        document.getElementById('chk-angle-label').innerHTML = t.chkAngle;
+
+        document.getElementById('svg-2d-caption').textContent = t.svg2dCaption;
+        document.getElementById('btn-2d-step1-label').textContent = t.btn2dStep1;
+        document.getElementById('btn-2d-step2-label').textContent = t.btn2dStep2;
+        document.getElementById('btn-2d-all-label').textContent = t.btn2dAll;
+
+        document.getElementById('graph-title').textContent = t.graphTitle;
+        document.getElementById('graph-subtitle').textContent = t.graphSubtitle;
+        document.getElementById('axis-y-label').textContent = t.axisY;
+        document.getElementById('axis-x-label').textContent = t.axisX;
+        document.getElementById('graph-inc-text').textContent = t.graphIncText;
+        document.getElementById('graph-dec-text').textContent = t.graphDecText;
+
+        document.getElementById('sol-a-title').innerHTML = t.solATitle;
+        document.getElementById('sync-a-label').textContent = t.syncA;
+        document.getElementById('sol-a-body').innerHTML = t.solABody;
+
+        document.getElementById('sol-bi-title').innerHTML = t.solBITitle;
+        document.getElementById('sync-bi-label').textContent = t.syncBI;
+        document.getElementById('sol-bi-body').innerHTML = t.solBIBody;
+
+        document.getElementById('sol-bii-title').innerHTML = t.solBIITitle;
+        document.getElementById('sync-bii-label').textContent = t.syncBII;
+        document.getElementById('sol-bii-body').innerHTML = t.solBIIBody;
+
+        document.getElementById('footer-text').textContent = t.footerText;
+
+        renderLatex(document.body);
+        updateMetricsAndGraph();
+    }
+
+    /**
+     * =========================================================================
+     * 4. THREE.JS 3D FOLDING TETRAHEDRON ENGINE (WITH 2D CANVAS 3D FALLBACK)
+     * =========================================================================
+     */
+    let scene, camera, renderer;
+    let useWebGL = false;
+    let ctx2d = null;
+    let obj3D = {}; // Stores dynamic meshes/lines for real-time updates
+    let labelEls = {}; // Stores floating HTML 3D label nodes
+
+    // Fixed coordinates of A, C, D in horizontal plane (y = 0)
+    const ptD = new THREE.Vector3(0, 0, 0);
+    const ptA = new THREE.Vector3(-MATH_CONST.AD, 0, 0);
+    const ptC = new THREE.Vector3(0, 0, -MATH_CONST.CD);
+    const ptB = new THREE.Vector3();
+    const ptP = new THREE.Vector3();
+
+    /**
+     * Safely check whether WebGL is supported in the current browser/iframe
+     * without triggering THREE.WebGLRenderer console errors.
+     */
+    function canUseWebGL() {
+        try {
+            const testCanvas = document.createElement('canvas');
+            const gl = testCanvas.getContext('webgl2') ||
+                       testCanvas.getContext('webgl') ||
+                       testCanvas.getContext('experimental-webgl');
+            if (!gl) return false;
+            const loseCtx = gl.getExtension('WEBGL_lose_context');
+            if (loseCtx) loseCtx.loseContext();
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function initThreeJS() {
+        try {
+            const canvas = document.getElementById('three-canvas');
+            const wrap = document.getElementById('canvas-3d-wrap');
+            const w = Math.max(1, wrap.clientWidth);
+            const h = Math.max(1, wrap.clientHeight);
+
+            camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 300);
+            updateCameraPosition();
+
+            // Attempt WebGL first only if supported; otherwise fall back cleanly to 2D Canvas 3D projection
+            if (canUseWebGL()) {
+                try {
+                    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    renderer.setSize(w, h, false);
+                    useWebGL = true;
+                } catch (webglErr) {
+                    renderer = null;
+                    useWebGL = false;
+                }
+            }
+
+            if (useWebGL) {
+                scene = new THREE.Scene();
+
+                // Lighting setup for clear depth perception
+                const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+                scene.add(ambient);
+
+                const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.75);
+                dirLight1.position.set(25, 45, 30);
+                scene.add(dirLight1);
+
+                const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.35);
+                dirLight2.position.set(-30, 18, -20);
+                scene.add(dirLight2);
+
+                // 1. Horizontal Plane (translucent sheet + subtle grid + dashed border like Fig. 8(b))
+                const planeGeo = new THREE.PlaneGeometry(58, 36);
+                const planeMat = new THREE.MeshPhongMaterial({
+                    color: 0x1e293b,
+                    transparent: true,
+                    opacity: 0.62,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+                const horizPlane = new THREE.Mesh(planeGeo, planeMat);
+                horizPlane.rotation.x = -Math.PI / 2;
+                horizPlane.position.set(4, -0.05, -7);
+                scene.add(horizPlane);
+
+                const gridHelper = new THREE.GridHelper(56, 28, 0x334155, 0x1e293b);
+                gridHelper.position.set(4, -0.03, -7);
+                scene.add(gridHelper);
+
+                // Dashed border around horizontal plane
+                const borderPts = [
+                    new THREE.Vector3(-25, 0, -25),
+                    new THREE.Vector3(33, 0, -25),
+                    new THREE.Vector3(33, 0, 11),
+                    new THREE.Vector3(-25, 0, 11),
+                    new THREE.Vector3(-25, 0, -25)
+                ];
+                const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+                const borderMat = new THREE.LineDashedMaterial({ color: 0x64748b, dashSize: 1.4, gapSize: 0.9 });
+                const borderLine = new THREE.Line(borderGeo, borderMat);
+                borderLine.computeLineDistances();
+                scene.add(borderLine);
+
+                // Extended line AD on horizontal plane (to show where foot P lands when θ > 90°)
+                const extADGeo = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(-24, 0.02, 0),
+                    new THREE.Vector3(28, 0.02, 0)
+                ]);
+                const extADMat = new THREE.LineDashedMaterial({ color: 0x475569, dashSize: 0.8, gapSize: 0.6 });
+                const extADLine = new THREE.Line(extADGeo, extADMat);
+                extADLine.computeLineDistances();
+                scene.add(extADLine);
+
+                // 2. Fixed Base Triangle △ACD (Indigo translucent)
+                const acdGeo = new THREE.BufferGeometry();
+                acdGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+                    ptA.x, ptA.y, ptA.z,
+                    ptD.x, ptD.y, ptD.z,
+                    ptC.x, ptC.y, ptC.z
+                ]), 3));
+                acdGeo.computeVertexNormals();
+                const acdMesh = new THREE.Mesh(acdGeo, new THREE.MeshPhongMaterial({
+                    color: 0x6366f1,
+                    transparent: true,
+                    opacity: 0.42,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                }));
+                scene.add(acdMesh);
+
+                // Edges of △ACD
+                const acdEdgeGeo = new THREE.BufferGeometry().setFromPoints([ptA, ptD, ptC, ptA]);
+                scene.add(new THREE.Line(acdEdgeGeo, new THREE.LineBasicMaterial({ color: 0xa5b4fc })));
+
+                // Highlighted Fold Hinge Line CD (Red/Coral)
+                const cdGeo = new THREE.BufferGeometry().setFromPoints([ptD, ptC]);
+                scene.add(new THREE.Line(cdGeo, new THREE.LineBasicMaterial({ color: 0xf43f5e })));
+
+                // Right-angle marker for AD ⊥ CD on horizontal plane
+                const sq = 2.1;
+                const raACDGeo = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(-sq, 0.06, 0),
+                    new THREE.Vector3(-sq, 0.06, -sq),
+                    new THREE.Vector3(0, 0.06, -sq)
+                ]);
+                scene.add(new THREE.Line(raACDGeo, new THREE.LineBasicMaterial({ color: 0xc7d2fe })));
+
+                // 3. Dynamic Folding Triangle △BCD (Emerald/Teal)
+                const bcdGeo = new THREE.BufferGeometry();
+                bcdGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+                obj3D.bcdMesh = new THREE.Mesh(bcdGeo, new THREE.MeshPhongMaterial({
+                    color: 0x10b981,
+                    transparent: true,
+                    opacity: 0.56,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                }));
+                scene.add(obj3D.bcdMesh);
+
+                // Dynamic edges of △BCD (B-D, B-C)
+                obj3D.bcdEdges = new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([ptD, ptB, ptC]),
+                    new THREE.LineBasicMaterial({ color: 0x6ee7b7 })
+                );
+                scene.add(obj3D.bcdEdges);
+
+                // Dynamic Right-angle marker for BD ⊥ CD
+                obj3D.raBCD = new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]),
+                    new THREE.LineBasicMaterial({ color: 0x6ee7b7 })
+                );
+                scene.add(obj3D.raBCD);
+
+                // 4. Dynamic Edge AB (Dashed line showing distance AB)
+                obj3D.lineAB = new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([ptA, ptB]),
+                    new THREE.LineDashedMaterial({ color: 0xfbbf24, dashSize: 1.0, gapSize: 0.6 })
+                );
+                scene.add(obj3D.lineAB);
+
+                // 5. Dynamic Tetrahedron Volume Fill (faces △ABD and △ABC translucent amber)
+                const tetraGeo = new THREE.BufferGeometry();
+                tetraGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(18), 3));
+                obj3D.tetraMesh = new THREE.Mesh(tetraGeo, new THREE.MeshPhongMaterial({
+                    color: 0xf59e0b,
+                    transparent: true,
+                    opacity: 0.16,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                }));
+                scene.add(obj3D.tetraMesh);
+
+                // 6. Dynamic Perpendicular Height Line BP + Foot P + Right Angle Square
+                obj3D.lineHeight = new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([ptB, ptP]),
+                    new THREE.LineDashedMaterial({ color: 0xfb7185, dashSize: 0.9, gapSize: 0.5 })
+                );
+                scene.add(obj3D.lineHeight);
+
+                obj3D.raHeight = new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]),
+                    new THREE.LineBasicMaterial({ color: 0xfb7185 })
+                );
+                scene.add(obj3D.raHeight);
+
+                // 7. Dynamic Dihedral Angle Sector & Arc (∠ADB in the z=0 plane)
+                const arcSegments = 40;
+                const arcPositions = new Float32Array((arcSegments + 1) * 3);
+                const arcGeo = new THREE.BufferGeometry();
+                arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPositions, 3));
+                obj3D.angleArcLine = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0x818cf8 }));
+                scene.add(obj3D.angleArcLine);
+
+                // Sector fan fill for ∠ADB
+                const fanPositions = new Float32Array(arcSegments * 9);
+                const fanGeo = new THREE.BufferGeometry();
+                fanGeo.setAttribute('position', new THREE.BufferAttribute(fanPositions, 3));
+                obj3D.angleSectorMesh = new THREE.Mesh(fanGeo, new THREE.MeshBasicMaterial({
+                    color: 0x6366f1,
+                    transparent: true,
+                    opacity: 0.28,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                }));
+                scene.add(obj3D.angleSectorMesh);
+
+                // 8. Vertex Spheres
+                const makeDot = (color, r = 0.55) => new THREE.Mesh(
+                    new THREE.SphereGeometry(r, 16, 16),
+                    new THREE.MeshBasicMaterial({ color })
+                );
+                obj3D.dotA = makeDot(0x818cf8); obj3D.dotA.position.copy(ptA); scene.add(obj3D.dotA);
+                obj3D.dotD = makeDot(0xf43f5e); obj3D.dotD.position.copy(ptD); scene.add(obj3D.dotD);
+                obj3D.dotC = makeDot(0x818cf8); obj3D.dotC.position.copy(ptC); scene.add(obj3D.dotC);
+                obj3D.dotB = makeDot(0x34d399, 0.65); scene.add(obj3D.dotB);
+                obj3D.dotP = makeDot(0xfb7185, 0.45); scene.add(obj3D.dotP);
+            } else {
+                // High-precision 2D Canvas 3D Software Renderer Fallback (zero WebGL required)
+                ctx2d = canvas.getContext('2d');
+                resizeThreeJS();
+            }
+
+            // Create Floating 3D HTML Labels
+            create3DLabels();
+
+            // Sync initial 3D positions
+            update3DGeometry();
+
+            // Bind mouse/touch orbit controls
+            bindOrbitControls(canvas);
+
+            // Resize observer for fluid responsiveness
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => resizeThreeJS());
+                ro.observe(wrap);
+            }
+            window.addEventListener('resize', resizeThreeJS);
+        } catch (err) {
+            console.error('3D renderer initialization error:', err);
+        }
+    }
+
+    function create3DLabels() {
+        const overlay = document.getElementById('labels-overlay');
+        overlay.innerHTML = '';
+        const defs = [
+            { id: 'A', text: 'A', cls: 'bg-indigo-600/90 text-white' },
+            { id: 'B', text: 'B', cls: 'bg-emerald-500/95 text-white' },
+            { id: 'C', text: 'C', cls: 'bg-indigo-600/90 text-white' },
+            { id: 'D', text: 'D', cls: 'bg-rose-600/95 text-white' },
+            { id: 'P', text: 'P', cls: 'bg-rose-500/85 text-white text-[11px]' },
+            { id: 'AB', text: 'AB = 18.0', cls: 'bg-amber-500/90 text-slate-950 text-[11px]' },
+            { id: 'H', text: 'h', cls: 'bg-rose-500/90 text-white text-[11px]' },
+            { id: 'THETA', text: '46.6°', cls: 'bg-indigo-500/90 text-white text-[11px]' }
+        ];
+        defs.forEach(d => {
+            const el = document.createElement('div');
+            el.className = `label-3d ${d.cls}`;
+            el.textContent = d.text;
+            overlay.appendChild(el);
+            labelEls[d.id] = el;
+        });
+    }
+
+    function update3DGeometry() {
+        const g = computeGeometry(state.thetaDeg);
+
+        // Always update 3D coordinates of B and P (used by both WebGL and 2D Canvas fallback)
+        // DA points along (-1, 0, 0). Rotating DB up by theta from DA gives:
+        // B = (-BD * cos(theta), BD * sin(theta), 0)
+        ptB.set(-MATH_CONST.BD * g.cosT, MATH_CONST.BD * g.sinT, 0);
+        ptP.set(ptB.x, 0, 0);
+
+        if (!useWebGL || !obj3D.bcdMesh) return;
+
+        obj3D.dotB.position.copy(ptB);
+        obj3D.dotP.position.copy(ptP);
+        obj3D.dotP.visible = state.showHeight && state.thetaDeg < 179.2;
+
+        // Update △BCD mesh
+        const bcdPos = obj3D.bcdMesh.geometry.attributes.position.array;
+        bcdPos[0] = ptD.x; bcdPos[1] = ptD.y; bcdPos[2] = ptD.z;
+        bcdPos[3] = ptB.x; bcdPos[4] = ptB.y; bcdPos[5] = ptB.z;
+        bcdPos[6] = ptC.x; bcdPos[7] = ptC.y; bcdPos[8] = ptC.z;
+        obj3D.bcdMesh.geometry.attributes.position.needsUpdate = true;
+        obj3D.bcdMesh.geometry.computeVertexNormals();
+
+        // Update △BCD edges
+        obj3D.bcdEdges.geometry.setFromPoints([ptD, ptB, ptC]);
+
+        // Update right-angle marker for BD ⊥ CD
+        const uDB = ptB.clone().normalize().multiplyScalar(2.1);
+        const uDC = new THREE.Vector3(0, 0, -2.1);
+        obj3D.raBCD.geometry.setFromPoints([uDB, uDB.clone().add(uDC), uDC]);
+
+        // Update AB dashed line & color highlight when AB ≈ 18 cm
+        obj3D.lineAB.geometry.setFromPoints([ptA, ptB]);
+        obj3D.lineAB.computeLineDistances();
+        const isBIMatch = Math.abs(g.AB - 18) < 0.15;
+        obj3D.lineAB.material.color.setHex(isBIMatch ? 0x34d399 : 0xfbbf24);
+
+        // Update tetrahedron translucent volume faces (△ABD + △ABC)
+        obj3D.tetraMesh.visible = state.showTetra && state.thetaDeg < 179;
+        const tPos = obj3D.tetraMesh.geometry.attributes.position.array;
+        // Face △ABD
+        tPos[0] = ptA.x; tPos[1] = ptA.y; tPos[2] = ptA.z;
+        tPos[3] = ptB.x; tPos[4] = ptB.y; tPos[5] = ptB.z;
+        tPos[6] = ptD.x; tPos[7] = ptD.y; tPos[8] = ptD.z;
+        // Face △ABC
+        tPos[9] = ptA.x; tPos[10] = ptA.y; tPos[11] = ptA.z;
+        tPos[12] = ptB.x; tPos[13] = ptB.y; tPos[14] = ptB.z;
+        tPos[15] = ptC.x; tPos[16] = ptC.y; tPos[17] = ptC.z;
+        obj3D.tetraMesh.geometry.attributes.position.needsUpdate = true;
+        obj3D.tetraMesh.geometry.computeVertexNormals();
+        obj3D.tetraMesh.material.opacity = 0.06 + 0.18 * g.sinT;
+
+        // Update Perpendicular Height BP & Right Angle marker at P
+        const showH = state.showHeight && g.height > 0.3;
+        obj3D.lineHeight.visible = showH;
+        obj3D.raHeight.visible = showH;
+        if (showH) {
+            obj3D.lineHeight.geometry.setFromPoints([ptB, ptP]);
+            obj3D.lineHeight.computeLineDistances();
+
+            const dirToD = ptP.x <= 0 ? 1 : -1; // square towards D
+            const hSq = Math.min(1.8, g.height * 0.45);
+            obj3D.raHeight.geometry.setFromPoints([
+                new THREE.Vector3(ptP.x + dirToD * hSq, 0.04, 0),
+                new THREE.Vector3(ptP.x + dirToD * hSq, hSq, 0),
+                new THREE.Vector3(ptP.x, hSq, 0)
+            ]);
+        }
+
+        // Update Dihedral Angle Arc & Sector (∠ADB)
+        obj3D.angleArcLine.visible = state.showAngleArc;
+        obj3D.angleSectorMesh.visible = state.showAngleArc;
+        if (state.showAngleArc) {
+            const arcR = 6.2;
+            const segs = 40;
+            const aPos = obj3D.angleArcLine.geometry.attributes.position.array;
+            const fPos = obj3D.angleSectorMesh.geometry.attributes.position.array;
+            for (let i = 0; i <= segs; i++) {
+                const a = (i / segs) * g.rad;
+                const x = -arcR * Math.cos(a);
+                const y = arcR * Math.sin(a);
+                aPos[i * 3] = x;
+                aPos[i * 3 + 1] = y;
+                aPos[i * 3 + 2] = 0.03;
+
+                if (i < segs) {
+                    const aNext = ((i + 1) / segs) * g.rad;
+                    const idx = i * 9;
+                    fPos[idx] = 0; fPos[idx + 1] = 0; fPos[idx + 2] = 0.02;
+                    fPos[idx + 3] = x; fPos[idx + 4] = y; fPos[idx + 5] = 0.02;
+                    fPos[idx + 6] = -arcR * Math.cos(aNext);
+                    fPos[idx + 7] = arcR * Math.sin(aNext);
+                    fPos[idx + 8] = 0.02;
+                }
+            }
+            obj3D.angleArcLine.geometry.attributes.position.needsUpdate = true;
+            obj3D.angleSectorMesh.geometry.attributes.position.needsUpdate = true;
+        }
+    }
+
+    /**
+     * Crisp 3D Perspective Renderer on HTML5 2D Canvas (automatically used when WebGL is unavailable)
+     */
+    function renderCanvas2DScene() {
+        if (!ctx2d || !camera) return;
+        const wrap = document.getElementById('canvas-3d-wrap');
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        camera.updateMatrixWorld(true);
+        ctx2d.clearRect(0, 0, w, h);
+
+        const g = computeGeometry(state.thetaDeg);
+
+        // Project a 3D world vector into 2D screen coordinates + camera-space depth
+        const projectPt = (vec) => {
+            const viewPos = vec.clone().applyMatrix4(camera.matrixWorldInverse);
+            const ndc = vec.clone().project(camera);
+            return {
+                x: (ndc.x * 0.5 + 0.5) * w,
+                y: (-ndc.y * 0.5 + 0.5) * h,
+                z: viewPos.z,
+                visible: viewPos.z < -0.1
+            };
+        };
+
+        const drawPoly3D = (pts, fillStyle, strokeStyle = null, lineWidth = 1) => {
+            const proj = pts.map(projectPt);
+            if (proj.some(p => !p.visible)) return;
+            ctx2d.beginPath();
+            ctx2d.moveTo(proj[0].x, proj[0].y);
+            for (let i = 1; i < proj.length; i++) ctx2d.lineTo(proj[i].x, proj[i].y);
+            ctx2d.closePath();
+            if (fillStyle) {
+                ctx2d.fillStyle = fillStyle;
+                ctx2d.fill();
+            }
+            if (strokeStyle) {
+                ctx2d.setLineDash([]);
+                ctx2d.strokeStyle = strokeStyle;
+                ctx2d.lineWidth = lineWidth;
+                ctx2d.stroke();
+            }
+        };
+
+        const drawLine3D = (pts, strokeStyle, lineWidth = 1.6, dash = null) => {
+            const proj = pts.map(projectPt);
+            if (proj.some(p => !p.visible)) return;
+            ctx2d.beginPath();
+            ctx2d.moveTo(proj[0].x, proj[0].y);
+            for (let i = 1; i < proj.length; i++) ctx2d.lineTo(proj[i].x, proj[i].y);
+            ctx2d.setLineDash(dash || []);
+            ctx2d.strokeStyle = strokeStyle;
+            ctx2d.lineWidth = lineWidth;
+            ctx2d.lineCap = 'round';
+            ctx2d.lineJoin = 'round';
+            ctx2d.stroke();
+            ctx2d.setLineDash([]);
+        };
+
+        // 1. Horizontal Plane Sheet & Subtle Grid
+        const planeCorners = [
+            new THREE.Vector3(-25, 0, -25),
+            new THREE.Vector3(33, 0, -25),
+            new THREE.Vector3(33, 0, 11),
+            new THREE.Vector3(-25, 0, 11)
+        ];
+        drawPoly3D(planeCorners, 'rgba(30, 41, 59, 0.58)');
+
+        for (let gx = -24; gx <= 32; gx += 4) {
+            drawLine3D([new THREE.Vector3(gx, 0, -25), new THREE.Vector3(gx, 0, 11)], 'rgba(51, 65, 85, 0.55)', 1);
+        }
+        for (let gz = -25; gz <= 11; gz += 4) {
+            drawLine3D([new THREE.Vector3(-25, 0, gz), new THREE.Vector3(33, 0, gz)], 'rgba(51, 65, 85, 0.55)', 1);
+        }
+
+        // Dashed border around horizontal plane
+        drawLine3D([...planeCorners, planeCorners[0]], '#64748b', 1.4, [6, 4]);
+
+        // Extended line AD on horizontal plane (shows where foot P lands when θ > 90°)
+        drawLine3D([new THREE.Vector3(-24, 0, 0), new THREE.Vector3(28, 0, 0)], '#475569', 1.2, [4, 4]);
+
+        // 2. Fixed Base Triangle △ACD (Indigo translucent) + Right-angle marker at D
+        drawPoly3D([ptA, ptD, ptC], 'rgba(99, 102, 241, 0.36)', '#a5b4fc', 1.8);
+        const sq = 2.1;
+        drawLine3D([
+            new THREE.Vector3(-sq, 0, 0),
+            new THREE.Vector3(-sq, 0, -sq),
+            new THREE.Vector3(0, 0, -sq)
+        ], '#c7d2fe', 1.6);
+
+        // 3. Depth-sorted translucent 3D faces (Painter's Algorithm)
+        const faces = [];
+        const avgDepth = (pts) => pts.reduce((acc, p) => acc + projectPt(p).z, 0) / pts.length;
+
+        if (state.showTetra && state.thetaDeg < 179) {
+            const alphaT = (0.07 + 0.16 * g.sinT).toFixed(3);
+            faces.push({
+                depth: avgDepth([ptA, ptB, ptD]),
+                draw: () => drawPoly3D([ptA, ptB, ptD], `rgba(245, 158, 11, ${alphaT})`)
+            });
+            faces.push({
+                depth: avgDepth([ptA, ptB, ptC]),
+                draw: () => drawPoly3D([ptA, ptB, ptC], `rgba(245, 158, 11, ${alphaT})`)
+            });
+        }
+
+        // Dynamic directional shading for folding card △BCD
+        const e1 = ptB.clone().sub(ptD);
+        const e2 = ptC.clone().sub(ptD);
+        const normal = e1.cross(e2).normalize();
+        const lightDir = new THREE.Vector3(0.45, 0.78, 0.42).normalize();
+        const shade = 0.75 + 0.25 * Math.abs(normal.dot(lightDir));
+        const bcdFill = `rgba(${Math.round(16 * shade)}, ${Math.round(185 * shade)}, ${Math.round(129 * shade)}, 0.56)`;
+        faces.push({
+            depth: avgDepth([ptD, ptB, ptC]),
+            draw: () => drawPoly3D([ptD, ptB, ptC], bcdFill)
+        });
+
+        // Dihedral angle sector fan ∠ADB
+        const arcPts = [];
+        if (state.showAngleArc) {
+            const arcR = 6.2;
+            const segs = 32;
+            for (let i = 0; i <= segs; i++) {
+                const a = (i / segs) * g.rad;
+                arcPts.push(new THREE.Vector3(-arcR * Math.cos(a), arcR * Math.sin(a), 0));
+            }
+            const midArc = arcPts[Math.floor(arcPts.length / 2)];
+            faces.push({
+                depth: avgDepth([ptD, midArc]),
+                draw: () => drawPoly3D([ptD, ...arcPts], 'rgba(99, 102, 241, 0.30)')
+            });
+        }
+
+        // Sort furthest (most negative camera z) to nearest
+        faces.sort((a, b) => a.depth - b.depth);
+        faces.forEach(f => f.draw());
+
+        // 4. Crisp Edges & Geometric Annotations
+        if (state.showAngleArc && arcPts.length > 1) {
+            drawLine3D(arcPts, '#818cf8', 2.2);
+        }
+
+        // Edges of △BCD & right-angle marker for BD ⊥ CD
+        drawLine3D([ptD, ptB, ptC], '#6ee7b7', 2.4);
+        const uDB = ptB.clone().normalize().multiplyScalar(2.1);
+        const uDC = new THREE.Vector3(0, 0, -2.1);
+        drawLine3D([uDB, uDB.clone().add(uDC), uDC], '#6ee7b7', 1.6);
+
+        // Highlighted Fold Hinge Line CD
+        drawLine3D([ptD, ptC], '#f43f5e', 2.8);
+
+        // Dynamic Edge AB (highlights emerald when AB ≈ 18 cm)
+        const isBIMatch = Math.abs(g.AB - 18) < 0.15;
+        drawLine3D([ptA, ptB], isBIMatch ? '#34d399' : '#fbbf24', 2.3, [7, 5]);
+
+        // Perpendicular Height BP & Right Angle Marker at P
+        const showH = state.showHeight && g.height > 0.3;
+        if (showH) {
+            drawLine3D([ptB, ptP], '#fb7185', 2.2, [6, 4]);
+            const dirToD = ptP.x <= 0 ? 1 : -1;
+            const hSq = Math.min(1.8, g.height * 0.45);
+            drawLine3D([
+                new THREE.Vector3(ptP.x + dirToD * hSq, 0, 0),
+                new THREE.Vector3(ptP.x + dirToD * hSq, hSq, 0),
+                new THREE.Vector3(ptP.x, hSq, 0)
+            ], '#fb7185', 1.6);
+        }
+
+        // 5. Vertex Dots (sorted back-to-front)
+        const vertices = [
+            { pos: ptA, color: '#818cf8', r: 5 },
+            { pos: ptC, color: '#818cf8', r: 5 },
+            { pos: ptD, color: '#f43f5e', r: 5.5 },
+            { pos: ptB, color: '#34d399', r: 6.2 }
+        ];
+        if (state.showHeight && state.thetaDeg < 179.2) {
+            vertices.push({ pos: ptP, color: '#fb7185', r: 4.2 });
+        }
+        vertices
+            .map(v => ({ ...v, p: projectPt(v.pos) }))
+            .filter(v => v.p.visible)
+            .sort((a, b) => a.p.z - b.p.z)
+            .forEach(v => {
+                ctx2d.beginPath();
+                ctx2d.arc(v.p.x, v.p.y, v.r, 0, Math.PI * 2);
+                ctx2d.fillStyle = v.color;
+                ctx2d.fill();
+                ctx2d.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx2d.lineWidth = 1.6;
+                ctx2d.stroke();
+            });
+    }
+
+    function updateCameraPosition() {
+        if (!camera) return;
+        const sinPhi = Math.sin(state.camPhi);
+        camera.position.set(
+            state.camTarget.x + state.camRadius * sinPhi * Math.sin(state.camTheta),
+            state.camTarget.y + state.camRadius * Math.cos(state.camPhi),
+            state.camTarget.z + state.camRadius * sinPhi * Math.cos(state.camTheta)
+        );
+        camera.lookAt(state.camTarget);
+        camera.updateMatrixWorld(true);
+    }
+
+    function update3DLabels() {
+        if (!camera || (!renderer && !ctx2d)) return;
+        const wrap = document.getElementById('canvas-3d-wrap');
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        if (w === 0 || h === 0) return;
+
+        const g = computeGeometry(state.thetaDeg);
+
+        const placeLabel = (id, worldVec, visible = true, text = null) => {
+            const el = labelEls[id];
+            if (!el) return;
+            if (!visible) {
+                el.style.opacity = '0';
+                return;
+            }
+            const v = worldVec.clone().project(camera);
+            if (v.z > 1) {
+                el.style.opacity = '0';
+                return;
+            }
+            const x = (v.x * 0.5 + 0.5) * w;
+            const y = (-v.y * 0.5 + 0.5) * h;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.opacity = '1';
+            if (text !== null) el.textContent = text;
+        };
+
+        placeLabel('A', ptA.clone().add(new THREE.Vector3(-1.4, 0.7, 1.0)));
+        placeLabel('B', ptB.clone().add(new THREE.Vector3(0, 1.8, 0)));
+        placeLabel('C', ptC.clone().add(new THREE.Vector3(1.2, 0.8, -1.2)));
+        placeLabel('D', ptD.clone().add(new THREE.Vector3(1.2, 0.4, 1.5)));
+        placeLabel('P', ptP.clone().add(new THREE.Vector3(0, -0.4, 1.7)), state.showHeight && g.height > 0.8);
+
+        const midAB = ptA.clone().lerp(ptB, 0.52).add(new THREE.Vector3(-1.2, 0.8, 0));
+        placeLabel('AB', midAB, true, `AB = ${g.AB.toFixed(1)} cm`);
+
+        const midBP = ptB.clone().lerp(ptP, 0.5).add(new THREE.Vector3(1.4, 0, 0));
+        placeLabel('H', midBP, state.showHeight && g.height > 2.2, `h = ${g.height.toFixed(1)}`);
+
+        const midArcRad = g.rad * 0.5;
+        const arcLblPos = new THREE.Vector3(-8.4 * Math.cos(midArcRad), 8.4 * Math.sin(midArcRad), 0);
+        placeLabel('THETA', arcLblPos, state.showAngleArc, `${state.thetaDeg.toFixed(1)}°`);
+    }
+
+    function resizeThreeJS() {
+        if (!camera) return;
+        const wrap = document.getElementById('canvas-3d-wrap');
+        const canvas = document.getElementById('three-canvas');
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        if (w > 0 && h > 0) {
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            if (useWebGL && renderer) {
+                renderer.setSize(w, h, false);
+            } else if (ctx2d && canvas) {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+                ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+        }
+    }
+
+    function bindOrbitControls(canvas) {
+        // Mouse Orbit
+        canvas.addEventListener('mousedown', (e) => {
+            state.isDragging3D = true;
+            state.lastPointer = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('mouseup', () => {
+            state.isDragging3D = false;
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!state.isDragging3D) return;
+            const dx = e.clientX - state.lastPointer.x;
+            const dy = e.clientY - state.lastPointer.y;
+            state.lastPointer = { x: e.clientX, y: e.clientY };
+            state.camTheta -= dx * 0.008;
+            state.camPhi = Math.max(0.18, Math.min(Math.PI / 2 - 0.04, state.camPhi - dy * 0.008));
+            updateCameraPosition();
+        });
+
+        // Mouse Wheel Zoom
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            state.camRadius = Math.max(24, Math.min(82, state.camRadius + e.deltaY * 0.035));
+            updateCameraPosition();
+        }, { passive: false });
+
+        // Touch Orbit & Pinch Zoom
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                state.isDragging3D = true;
+                state.lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            } else if (e.touches.length === 2) {
+                state.isDragging3D = false;
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                state.lastPinchDist = Math.hypot(dx, dy);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1 && state.isDragging3D) {
+                e.preventDefault();
+                const dx = e.touches[0].clientX - state.lastPointer.x;
+                const dy = e.touches[0].clientY - state.lastPointer.y;
+                state.lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                state.camTheta -= dx * 0.009;
+                state.camPhi = Math.max(0.18, Math.min(Math.PI / 2 - 0.04, state.camPhi - dy * 0.009));
+                updateCameraPosition();
+            } else if (e.touches.length === 2 && state.lastPinchDist) {
+                e.preventDefault();
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                const dist = Math.hypot(dx, dy);
+                const delta = state.lastPinchDist - dist;
+                state.lastPinchDist = dist;
+                state.camRadius = Math.max(24, Math.min(82, state.camRadius + delta * 0.12));
+                updateCameraPosition();
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => {
+            state.isDragging3D = false;
+            state.lastPinchDist = null;
+        });
+    }
+
+    /**
+     * =========================================================================
+     * 5. VOLUME VARIATION GRAPH (SVG) & SYNCHRONIZATION
+     * =========================================================================
+     */
+    const GRAPH = { xMin: 62, xMax: 570, yBottom: 180, yTop: 30 };
+
+    function degToGraphX(deg) {
+        return GRAPH.xMin + (deg / 180) * (GRAPH.xMax - GRAPH.xMin);
+    }
+
+    function volToGraphY(vol) {
+        return GRAPH.yBottom - (vol / MATH_CONST.V_MAX) * (GRAPH.yBottom - GRAPH.yTop);
+    }
+
+    function initVolumeGraph() {
+        // Build main sine curve path
+        let dCurve = '';
+        for (let deg = 0; deg <= 180; deg += 2) {
+            const x = degToGraphX(deg);
+            const y = volToGraphY(MATH_CONST.V_MAX * Math.sin((deg * Math.PI) / 180));
+            dCurve += (deg === 0 ? `M ${x.toFixed(1)},${y.toFixed(1)}` : ` L ${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+        document.getElementById('volume-curve').setAttribute('d', dCurve);
+
+        // Build shaded area for 40° to 90° (Increasing)
+        let dInc = `M ${degToGraphX(40).toFixed(1)},${GRAPH.yBottom}`;
+        for (let deg = 40; deg <= 90; deg += 2) {
+            dInc += ` L ${degToGraphX(deg).toFixed(1)},${volToGraphY(MATH_CONST.V_MAX * Math.sin((deg * Math.PI) / 180)).toFixed(1)}`;
+        }
+        dInc += ` L ${degToGraphX(90).toFixed(1)},${GRAPH.yBottom} Z`;
+        document.getElementById('area-inc').setAttribute('d', dInc);
+
+        // Build shaded area for 90° to 140° (Decreasing)
+        let dDec = `M ${degToGraphX(90).toFixed(1)},${GRAPH.yBottom}`;
+        for (let deg = 90; deg <= 140; deg += 2) {
+            dDec += ` L ${degToGraphX(deg).toFixed(1)},${volToGraphY(MATH_CONST.V_MAX * Math.sin((deg * Math.PI) / 180)).toFixed(1)}`;
+        }
+        dDec += ` L ${degToGraphX(140).toFixed(1)},${GRAPH.yBottom} Z`;
+        document.getElementById('area-dec').setAttribute('d', dDec);
+
+        // Position reference lines accurately
+        document.getElementById('ref-40').setAttribute('x1', degToGraphX(40));
+        document.getElementById('ref-40').setAttribute('x2', degToGraphX(40));
+        document.getElementById('ref-90').setAttribute('x1', degToGraphX(90));
+        document.getElementById('ref-90').setAttribute('x2', degToGraphX(90));
+        document.getElementById('ref-140').setAttribute('x1', degToGraphX(140));
+        document.getElementById('ref-140').setAttribute('x2', degToGraphX(140));
+
+        // Interactive click/drag scrubbing on the SVG graph
+        const svg = document.getElementById('volume-graph-svg');
+        let scrubbing = false;
+
+        const scrubToClientX = (clientX) => {
+            const rect = svg.getBoundingClientRect();
+            const svgX = ((clientX - rect.left) / rect.width) * 600;
+            const deg = ((svgX - GRAPH.xMin) / (GRAPH.xMax - GRAPH.xMin)) * 180;
+            stopAnimations();
+            setTheta(Math.max(15, Math.min(180, deg)));
+        };
+
+        svg.addEventListener('mousedown', (e) => { scrubbing = true; scrubToClientX(e.clientX); });
+        window.addEventListener('mousemove', (e) => { if (scrubbing) scrubToClientX(e.clientX); });
+        window.addEventListener('mouseup', () => { scrubbing = false; });
+
+        svg.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) { scrubbing = true; scrubToClientX(e.touches[0].clientX); }
+        }, { passive: true });
+        svg.addEventListener('touchmove', (e) => {
+            if (scrubbing && e.touches.length === 1) { e.preventDefault(); scrubToClientX(e.touches[0].clientX); }
+        }, { passive: false });
+        svg.addEventListener('touchend', () => { scrubbing = false; });
+    }
+
+    function updateMetricsAndGraph() {
+        const t = I18N[state.lang];
+        const g = computeGeometry(state.thetaDeg);
+
+        // Update numeric readouts
+        document.getElementById('val-angle').textContent = `${state.thetaDeg.toFixed(1)}°`;
+        document.getElementById('val-ab').textContent = `${g.AB.toFixed(2)} cm`;
+        document.getElementById('val-height').textContent = `${g.height.toFixed(2)} cm`;
+        document.getElementById('val-volume').textContent = `${g.volume.toFixed(1)} cm³`;
+        document.getElementById('slider-deg-readout').textContent = `${state.thetaDeg.toFixed(1)}°`;
+        document.getElementById('angle-slider').value = state.thetaDeg;
+
+        // Status badge inside 3D viewport
+        const badge = document.getElementById('status-badge-3d');
+        if (Math.abs(g.AB - 18) < 0.15) {
+            badge.className = 'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-lg backdrop-blur-md bg-emerald-500/90 text-white';
+            badge.textContent = t.badgeBI;
+        } else if (Math.abs(state.thetaDeg - 90) < 0.8) {
+            badge.className = 'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-lg backdrop-blur-md bg-amber-400/95 text-slate-950';
+            badge.textContent = t.badgeMax;
+        } else if (state.thetaDeg > 179) {
+            badge.className = 'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-lg backdrop-blur-md bg-slate-200/90 text-slate-900';
+            badge.textContent = t.badgeFlat;
+        } else {
+            badge.className = 'hidden';
+        }
+
+        // Update trend pill above graph
+        const pill = document.getElementById('graph-trend-pill');
+        if (Math.abs(state.thetaDeg - 90) < 0.8) {
+            pill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700';
+            pill.textContent = t.trendMax;
+        } else if (state.thetaDeg >= 40 && state.thetaDeg < 90) {
+            pill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+            pill.textContent = t.trendInc;
+        } else if (state.thetaDeg > 90 && state.thetaDeg <= 140) {
+            pill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
+            pill.textContent = t.trendDec;
+        } else if (state.thetaDeg < 90) {
+            pill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
+            pill.textContent = t.trendOutInc;
+        } else {
+            pill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
+            pill.textContent = t.trendOutDec;
+        }
+
+        // Update live dot & tooltip on SVG graph
+        const cx = degToGraphX(state.thetaDeg);
+        const cy = volToGraphY(g.volume);
+        document.getElementById('live-dropper').setAttribute('x1', cx);
+        document.getElementById('live-dropper').setAttribute('x2', cx);
+        document.getElementById('live-dropper').setAttribute('y1', cy);
+        document.getElementById('live-dot').setAttribute('cx', cx);
+        document.getElementById('live-dot').setAttribute('cy', cy);
+        document.getElementById('live-dot-halo').setAttribute('cx', cx);
+        document.getElementById('live-dot-halo').setAttribute('cy', cy);
+
+        // Keep tooltip inside SVG horizontal bounds
+        const tx = Math.max(120, Math.min(510, cx));
+        const ty = cy < 56 ? cy + 26 : cy - 22;
+        document.getElementById('live-tooltip').setAttribute('transform', `translate(${tx.toFixed(1)}, ${ty.toFixed(1)})`);
+        document.getElementById('live-tooltip-text').textContent = `${state.thetaDeg.toFixed(1)}° → ${g.volume.toFixed(1)} cm³`;
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI CONTROLS, TABS, PRESETS & ANIMATION LOOP
+     * =========================================================================
+     */
+    function setTheta(deg) {
+        state.thetaDeg = Math.max(15, Math.min(180, deg));
+        update3DGeometry();
+        updateMetricsAndGraph();
+    }
+
+    function stopAnimations() {
+        state.targetThetaDeg = null;
+        if (state.isSweeping) {
+            state.isSweeping = false;
+            document.getElementById('preset-sweep-label').textContent = I18N[state.lang].presetSweepPlay;
+        }
+    }
+
+    function animateToAngle(targetDeg) {
+        stopAnimations();
+        switchTab('3d');
+        state.targetThetaDeg = targetDeg;
+    }
+
+    function toggleSweepAnimation() {
+        switchTab('3d');
+        state.targetThetaDeg = null;
+        state.isSweeping = !state.isSweeping;
+        if (state.isSweeping) {
+            if (state.thetaDeg < 40 || state.thetaDeg > 140) {
+                setTheta(40);
+                state.sweepDir = 1;
+            }
+        }
+        document.getElementById('preset-sweep-label').textContent =
+            state.isSweeping ? I18N[state.lang].presetSweepPause : I18N[state.lang].presetSweepPlay;
+    }
+
+    function switchTab(tab) {
+        state.activeTab = tab;
+        const tab3dBtn = document.getElementById('tab-3d-btn');
+        const tab2dBtn = document.getElementById('tab-2d-btn');
+        const panel3d = document.getElementById('panel-3d');
+        const panel2d = document.getElementById('panel-2d');
+        const resetCamBtn = document.getElementById('reset-camera-btn');
+
+        if (tab === '3d') {
+            panel3d.classList.remove('hidden');
+            panel2d.classList.add('hidden');
+            resetCamBtn.classList.remove('hidden');
+            tab3dBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-white transition-all cursor-pointer';
+            tab2dBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all cursor-pointer';
+            setTimeout(resizeThreeJS, 20);
+        } else {
+            panel3d.classList.add('hidden');
+            panel2d.classList.remove('hidden');
+            resetCamBtn.classList.add('hidden');
+            tab2dBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-white transition-all cursor-pointer';
+            tab3dBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all cursor-pointer';
+        }
+    }
+
+    function set2DFocus(mode) {
+        const polyACD = document.getElementById('poly-acd');
+        const polyBCD = document.getElementById('poly-bcd');
+        const lblCD = document.getElementById('lbl-2d-cd');
+        const lblAD = document.getElementById('lbl-2d-ad');
+        const lblBC = document.getElementById('lbl-2d-bc');
+        const lblBD = document.getElementById('lbl-2d-bd');
+
+        const b1 = document.getElementById('btn-2d-step1');
+        const b2 = document.getElementById('btn-2d-step2');
+        const bAll = document.getElementById('btn-2d-all');
+
+        const inactiveCls = 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition-all';
+        b1.className = 'flex-1 min-w-[140px] ' + inactiveCls;
+        b2.className = 'flex-1 min-w-[140px] ' + inactiveCls;
+        bAll.className = inactiveCls;
+
+        if (mode === 'step1') {
+            polyACD.style.opacity = '1';
+            polyBCD.style.opacity = '0.15';
+            lblCD.style.opacity = '1';
+            lblAD.style.opacity = '1';
+            lblBC.style.opacity = '0.2';
+            lblBD.style.opacity = '0.2';
+            b1.className = 'flex-1 min-w-[140px] px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm cursor-pointer transition-all';
+        } else if (mode === 'step2') {
+            polyACD.style.opacity = '0.15';
+            polyBCD.style.opacity = '1';
+            lblCD.style.opacity = '1';
+            lblAD.style.opacity = '0.2';
+            lblBC.style.opacity = '1';
+            lblBD.style.opacity = '1';
+            b2.className = 'flex-1 min-w-[140px] px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm cursor-pointer transition-all';
+        } else {
+            polyACD.style.opacity = '0.85';
+            polyBCD.style.opacity = '0.85';
+            lblCD.style.opacity = '1';
+            lblAD.style.opacity = '1';
+            lblBC.style.opacity = '1';
+            lblBD.style.opacity = '1';
+            bAll.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white shadow-sm cursor-pointer transition-all';
+        }
+    }
+
+    function bindEvents() {
+        // Language toggle
+        document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+            state.lang = state.lang === 'en' ? 'zh' : 'en';
+            applyLanguage();
+        });
+
+        // Problem statement collapse toggle
+        document.getElementById('toggle-problem-btn').addEventListener('click', () => {
+            const body = document.getElementById('problem-statement-body');
+            const chev = document.getElementById('problem-chevron');
+            body.classList.toggle('hidden');
+            chev.classList.toggle('rotate-180');
+        });
+
+        // Tabs
+        document.getElementById('tab-3d-btn').addEventListener('click', () => switchTab('3d'));
+        document.getElementById('tab-2d-btn').addEventListener('click', () => switchTab('2d'));
+
+        // Reset Camera
+        document.getElementById('reset-camera-btn').addEventListener('click', () => {
+            state.camTheta = -0.34;
+            state.camPhi = 1.08;
+            state.camRadius = 48;
+            updateCameraPosition();
+        });
+
+        // Angle Slider
+        document.getElementById('angle-slider').addEventListener('input', (e) => {
+            stopAnimations();
+            setTheta(parseFloat(e.target.value));
+        });
+
+        // Preset buttons
+        document.getElementById('preset-bi-btn').addEventListener('click', () => animateToAngle(MATH_CONST.ANGLE_BI));
+        document.getElementById('preset-sweep-btn').addEventListener('click', toggleSweepAnimation);
+        document.getElementById('preset-max-btn').addEventListener('click', () => animateToAngle(90));
+        document.getElementById('preset-flat-btn').addEventListener('click', () => animateToAngle(180));
+
+        // Visual Aid Checkboxes
+        document.getElementById('toggle-height-chk').addEventListener('change', (e) => {
+            state.showHeight = e.target.checked;
+            update3DGeometry();
+        });
+        document.getElementById('toggle-tetra-chk').addEventListener('change', (e) => {
+            state.showTetra = e.target.checked;
+            update3DGeometry();
+        });
+        document.getElementById('toggle-angle-chk').addEventListener('change', (e) => {
+            state.showAngleArc = e.target.checked;
+            update3DGeometry();
+        });
+
+        // 2D Focus Controls
+        document.getElementById('btn-2d-step1').addEventListener('click', () => set2DFocus('step1'));
+        document.getElementById('btn-2d-step2').addEventListener('click', () => set2DFocus('step2'));
+        document.getElementById('btn-2d-all').addEventListener('click', () => set2DFocus('all'));
+
+        // Sync Buttons inside Solution Cards
+        document.getElementById('sync-a-btn').addEventListener('click', () => {
+            switchTab('2d');
+            set2DFocus('all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('sync-bi-btn').addEventListener('click', () => {
+            animateToAngle(MATH_CONST.ANGLE_BI);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('sync-bii-btn').addEventListener('click', () => {
+            if (!state.isSweeping) toggleSweepAnimation();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    /**
+     * Main Render & Animation Loop
+     */
+    let lastTime = 0;
+    function animateLoop(timestamp) {
+        requestAnimationFrame(animateLoop);
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+        lastTime = timestamp;
+
+        // Smooth easing to preset target angle
+        if (state.targetThetaDeg !== null) {
+            const diff = state.targetThetaDeg - state.thetaDeg;
+            if (Math.abs(diff) < 0.08) {
+                setTheta(state.targetThetaDeg);
+                state.targetThetaDeg = null;
+            } else {
+                setTheta(state.thetaDeg + diff * Math.min(1, dt * 6.5));
+            }
+        }
+
+        // Continuous 40° <-> 140° sweep for Part (b)(ii)
+        if (state.isSweeping) {
+            const speed = 26; // degrees per second
+            let next = state.thetaDeg + state.sweepDir * speed * dt;
+            if (next >= 140) {
+                next = 140;
+                state.sweepDir = -1;
+            } else if (next <= 40) {
+                next = 40;
+                state.sweepDir = 1;
+            }
+            setTheta(next);
+        }
+
+        // Render 3D scene (WebGL or 2D Canvas fallback) when 3D tab is active
+        if (state.activeTab === '3d' && camera) {
+            if (useWebGL && renderer && scene) {
+                renderer.render(scene, camera);
+            } else if (ctx2d) {
+                renderCanvas2DScene();
+            }
+            update3DLabels();
+        }
+    }
+
+    /**
+     * Initialize everything cleanly on window load
+     */
+    window.onload = function () {
+        initVolumeGraph();
+        initThreeJS();
+        bindEvents();
+        set2DFocus('step1');
+        applyLanguage();
+        animateLoop(0);
+    };
+    </script>
+</body>
+</html>
